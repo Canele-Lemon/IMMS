@@ -28,3 +28,58 @@ msaio@msaio-17G90Q:~$ ros2 param dump /contec_dio
     vacuum_active_low: true
     vacuum_left_point: 2
     vacuum_right_point: 3
+
+    msaio@msaio-17G90Q:~$ ros2 param dump /vacuum 
+/vacuum:
+  ros__parameters:
+    backend: contec_dio
+    debug: false
+    dio_service: /contec_dio/set_vacuum
+    dio_timeout_s: 2.0
+    tools:
+    - vacuum_gripper_big
+    - vacuum_gripper_small
+    use_sim_time: false
+
+msaio@msaio-17G90Q:~$ ros2 lifecycle get /contec_dio
+active [3]
+msaio@msaio-17G90Q:~$ ros2 interface show aio_interfaces/srv/ToolFixIO 
+# Clamp or release the tool-fix grip on the CONTEC output block (aio_sensors/contec_dio,
+# ~/set_tool_fix).
+#
+# The LOW-LEVEL half of the coupler path: it knows points and levels, not tools. The tool-keyed
+# service /tool_change drives is /end_effector_coupler/activate | deactivate
+# (aio_interfaces/EndEffectorIO), and with `backend: contec_dio` that node ends up here.
+#
+# THE CLAMP IS TWO COILS. The truth table lives in aio_sensors/config/contec_dio.yaml, because it is
+# a fact about the loom rather than about this interface. As built:
+#
+#   TF1a=0  TF2=1  ->  CLAMPED      (what `on: true` writes)
+#   TF1a=0  TF2=0  ->  released     (what `on: false` writes)
+#   TF1a=1  TF2=0  ->  also released
+#
+# TF1b, the second release coil, WAS REMOVED from the loom, so the row that used it is unreachable
+# and TF2 is in practice the only live bit. The two writes are still ordered so the board never
+# transits a combination more energised than either endpoint -- see contec_dio/signals.py, which is
+# what makes changing the level patterns safe later.
+#
+# NOT AN INTERLOCK. There is no lock sensor on this coupler, so `clamped` below is what was
+# commanded and never what the jaws did.
+#
+#   ros2 service call /contec_dio/set_tool_fix aio_interfaces/srv/ToolFixIO "{on: true}"
+bool   on            # true = clamp onto the tool, false = release it. NAMES THE STATE, not the
+                     # coil: which pattern is which lives in contec_dio.yaml.
+---
+bool   success
+string message
+bool   clamped       # the clamp pattern read back from the board's echo AFTER the write. Like
+                     # DigitalOutput.state this is what the driver commanded, never a sense of the
+                     # jaws.
+aio_interfaces/DigitalIO state
+	std_msgs/Header header      #
+		builtin_interfaces/Time stamp
+			int32 sec
+			uint32 nanosec
+		string frame_id
+	bool[8] values              # values[n] = point n. Inputs: sensed. Outputs: last commande
+	uint8   packed              #
