@@ -1,59 +1,14 @@
-msaio@msaio-17G90Q:~$ ros2 param dump /contec_dio_1
-/contec_dio_1:
-  ros__parameters:
-    cell_signals: false
-    debug: false
-    device_name: DIO001
-    input_port: 0
-    magnet_active_low: false
-    magnet_point: 0
-    output_port: 0
-    outputs_activate_mask: 0
-    outputs_deactivate_mask: 0
-    outputs_on_activate: -1
-    outputs_on_deactivate: -1
-    publish_rate_hz: 100.0
-    reconnect_period_s: 2.0
-    reserved_points: '# Parameter not set'
-    tool_fix_a_point: 0
-    tool_fix_b_point: 4
-    tool_fix_off_levels:
-    - 0
-    - 0
-    tool_fix_on_levels:
-    - 0
-    - 1
-    use_sim_time: false
-    vacuum_active_low: true
-    vacuum_left_point: 2
-    vacuum_right_point: 3
+msaio@msaio-17G90Q:~$ ros2 service call /contec_dio/set_vacuum aio_interfaces/srv/VacuumIO '{"side": "both", "on": false}'
+waiting for service to become available...
+requester: making request: aio_interfaces.srv.VacuumIO_Request(side='both', on=False)
 
-msaio@msaio-17G90Q:~$ ros2 param dump /contec_dio_2
-/contec_dio_2:
-  ros__parameters:
-    cell_signals: false
-    debug: false
-    device_name: DIO002
-    input_port: 0
-    magnet_active_low: false
-    magnet_point: -1
-    output_port: 0
-    outputs_activate_mask: 0
-    outputs_deactivate_mask: 0
-    outputs_on_activate: -1
-    outputs_on_deactivate: -1
-    publish_rate_hz: 100.0
-    reconnect_period_s: 2.0
-    reserved_points: '# Parameter not set'
-    tool_fix_a_point: 0
-    tool_fix_b_point: 4
-    tool_fix_off_levels:
-    - 0
-    - 0
-    tool_fix_on_levels:
-    - 0
-    - 1
-    use_sim_time: false
-    vacuum_active_low: true
-    vacuum_left_point: 2
-    vacuum_right_point: 3
+response:
+aio_interfaces.srv.VacuumIO_Response(success=True, message='vacuum both off; V1=off V2=off -> outputs 0x1C', left_on=False, right_on=False, state=aio_interfaces.msg.DigitalIO(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1798003726, nanosec=943190124), frame_id=''), values=[False, False, True, True, True, False, False, False], packed=28))
+
+msaio@msaio-17G90Q:~$ ros2 service call /contec_dio/set_tool_fix aio_interfaces/srv/ToolFixIO '{"on": true}'
+waiting for service to become available...
+requester: making request: aio_interfaces.srv.ToolFixIO_Request(on=True)
+
+response:
+aio_interfaces.srv.ToolFixIO_Response(success=True, message='tool fix clamp; clamped=True -> outputs 0x1C', clamped=True, state=aio_interfaces.msg.DigitalIO(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1798003742, nanosec=510009474), frame_id=''), values=[False, False, True, True, True, False, False, False], packed=28))
+
