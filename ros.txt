@@ -1,0 +1,42 @@
+Failed to populate field: getattr(): attribute name must be string
+msaio@msaio-17G90Q:~$ ros2 interface show aio_interfaces/srv/VacuumIO
+# Switch the vacuum generators on the CONTEC output block (aio_sensors/contec_dio, ~/set_vacuum).
+#
+# The LOW-LEVEL half of the vacuum path: it knows points and levels, not tools. The tool-keyed
+# service the behaviour trees call is /vacuum/on | /vacuum/off (aio_interfaces/EndEffectorIO), and
+# with `backend: contec_dio` that node ends up here.
+#
+# V1 (left) and V2 (right) are ACTIVE LOW -- 0 energises the generator -- and applying that is this
+# service's whole job, so a caller asks for suction and never for a level. Which points and which
+# polarity are parameters: see aio_sensors/config/contec_dio.yaml.
+#
+# NORMALLY BOTH. The two generators feed one gripper and are meant to be commanded together; the
+# sides exist for bench work and for the fault the wiring notes call out, where one generator is off
+# while the other is still pulling.
+#
+#   ros2 service call /contec_dio/set_vacuum aio_interfaces/srv/VacuumIO "{side: both, on: true}"
+#   ros2 service call /contec_dio/set_vacuum aio_interfaces/srv/VacuumIO "{side: left, on: false}"
+string side          # 'both' or empty = V1 + V2, 'left' = V1, 'right' = V2. Anything else is refused.
+bool   on            # true = pull suction
+---
+bool   success
+string message
+# Per-side state read from the board's echo back AFTER the write, so an asymmetry stays visible: one
+# bool for "the vacuum" would hide exactly the fault case the sides are here for.
+bool   left_on
+bool   right_on
+# The whole output port after the write, in the shape ~/outputs publishes: state[n] is O-0n.
+#
+# An ECHO BACK of what the driver commanded -- NOT a readback of the terminal, and NOT a vacuum
+# pressure switch. A successful call means the command reached the board, never that the cups
+# pulled down.
+aio_interfaces/DigitalIO state
+	std_msgs/Header header      #
+		builtin_interfaces/Time stamp
+			int32 sec
+			uint32 nanosec
+		string frame_id
+	bool[8] values              # values[n] = point n. Inputs: sensed. Outputs: last commande
+	uint8   packed              #
+msaio@msaio-17G90Q:~$ ros2 service call /contec_dio/set_vacuum aio_interfaces/srv/VacuumIO "{side: both, on: false}"
+Failed to populate field: getattr(): attribute name must be string
