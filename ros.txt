@@ -1,1 +1,5 @@
-ros2 service call /contec_dio/set_vacuum aio_interfaces/srv/VacuumIO '{"side": "both", "on": false}'
+msaio@msaio-17G90Q:~$ ros2 service call /contec_dio/set_vacuum aio_interfaces/srv/VacuumIO '{"side": "both", "on": false}'
+requester: making request: aio_interfaces.srv.VacuumIO_Request(side='both', on=False)
+
+response:
+aio_interfaces.srv.VacuumIO_Response(success=True, message='vacuum both off; V1=off V2=off -> outputs 0x1C', left_on=False, right_on=False, state=aio_interfaces.msg.DigitalIO(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1798002692, nanosec=372306222), frame_id=''), values=[False, False, True, True, True, False, False, False], packed=28))
